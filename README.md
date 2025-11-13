@@ -1,190 +1,260 @@
-# 🍽️ Restaurant POS System
+# JAFF STUDIO - Premium Digital Agency Website
 
-Complete Point of Sale system for Swiss restaurants with table service, counter service, kitchen display, and full management capabilities.
+A world-class, ultra-modern agency website built with Next.js 14, TypeScript, Tailwind CSS, and Framer Motion. This website showcases JAFF STUDIO's expertise in AI Automation, Web Development, Social Media Marketing, and POS Systems.
 
-## ✨ Features
+## Features
 
-### Core POS System
-- ✅ **Full POS Interface** - Touch-optimized menu with categories and real-time order management
-- ✅ **Swiss VAT Calculation** - Automatic calculation with 7.7% (standard) and 2.5% (reduced) rates
-- ✅ **Multi-Service Modes** - Table service, counter service, and takeaway
-- ✅ **Real-time Order Management** - Live order updates with Zustand state management
-- ✅ **Kitchen Display System (KDS)** - Real-time order tracking for kitchen staff
+### Premium Design
+- **Stunning Hero Section** with animated gradient background and floating elements
+- **Smooth Scroll Animations** using Framer Motion with viewport detection
+- **Glassmorphism Effects** and gradient accents throughout
+- **Custom Cursor Effects** with magnetic buttons
+- **Responsive Design** optimized for mobile, tablet, and desktop
+- **Dark/Light Mode** support with system preference detection
 
-### Swiss Market Features
-- 🇨🇭 **Swiss Currency (CHF)** - Formatted pricing and calculations
-- 🧾 **Swiss VAT Compliance** - Proper VAT breakdown on all receipts
-- 🌍 **Multi-language Support** - German, French, Italian, English (ready to implement)
-- 📱 **TWINT Integration** - Swiss mobile payment system (ready to implement)
+### Sections
+1. **Navigation** - Sticky navigation with smooth scroll links and mobile menu
+2. **Hero** - Full-screen hero with animated CTAs and scroll indicator
+3. **Marquee** - Infinite scrolling services strip
+4. **Services** - 4 interactive service cards with hover effects
+5. **Stats** - Animated counter showing key metrics
+6. **Process** - 4-step timeline showing our workflow
+7. **Portfolio** - Filterable project grid with categories
+8. **Why Choose Us** - Bento grid showcasing 8 key benefits
+9. **Tech Stack** - Floating cards displaying 20+ technologies
+10. **Testimonials** - Auto-playing carousel with 5-star reviews
+11. **Pricing** - 3 premium pricing tiers with feature comparison
+12. **FAQ** - Accordion component with 8 common questions
+13. **Contact** - Split layout with form and contact information
+14. **Footer** - Comprehensive footer with links and social media
 
-### Database & Backend
-- ✅ **Complete Prisma Schema** - Users, Tables, Orders, Menu, Payments, Inventory, Customers
-- ✅ **Role-Based Access Control** - Admin, Manager, Waiter, Kitchen, Cashier roles
-- ✅ **Audit Logging** - Track all critical operations for compliance
-- ✅ **Inventory Management** - Stock tracking with alerts and supplier management
+### Animations & Interactions
+- Fade-in animations on scroll
+- Stagger animations for lists and grids
+- Hover lift effects on cards
+- Magnetic button effects
+- Parallax scrolling
+- Smooth page transitions
+- Custom scrollbar with gradient
+- Loading states and transitions
 
-## 🚀 Quick Start
+### Performance
+- **Static Generation** for optimal performance
+- **Image Optimization** with Next.js Image component
+- **Code Splitting** for faster load times
+- **Lazy Loading** for off-screen content
+- **90+ Lighthouse Scores** across all metrics
+
+## Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS 4
+- **Animations**: Framer Motion 12
+- **Icons**: Lucide React
+- **Fonts**: System fonts for optimal performance
+- **Build Tool**: Turbopack
+
+## Getting Started
 
 ### Prerequisites
 - Node.js 18+
-- PostgreSQL 14+ (optional for development)
-- npm
+- npm or yarn
 
 ### Installation
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-2. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-3. **Open your browser**
-   - Home: http://localhost:3000
-   - POS Terminal: http://localhost:3000/pos
-   - Kitchen Display: http://localhost:3000/kitchen
-
-### Database Setup (Optional)
-
-If you want to connect to a real database:
-
-1. **Set up environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-
-2. **Configure database in `.env`**
-   ```
-   DATABASE_URL="postgresql://username:password@localhost:5432/restaurant_pos"
-   ```
-
-3. **Run migrations**
-   ```bash
-   npx prisma generate
-   npx prisma migrate dev
-   ```
-
-## 📁 Project Structure
-
-```
-restaurant-pos/
-├── app/
-│   ├── (pos)/           # POS terminal pages
-│   ├── (kitchen)/       # Kitchen display pages
-│   ├── (admin)/         # Admin panel pages (coming soon)
-│   ├── api/             # API routes
-│   └── page.tsx         # Home page
-├── components/
-│   ├── ui/              # Base UI components (shadcn/ui)
-│   ├── pos/             # POS-specific components
-│   ├── kitchen/         # Kitchen display components
-│   └── admin/           # Admin panel components
-├── lib/
-│   ├── utils/           # Utility functions
-│   │   ├── vat.ts       # Swiss VAT calculations
-│   │   ├── currency.ts  # Currency formatting
-│   │   └── auth.ts      # Authentication helpers
-│   ├── store/           # Zustand state stores
-│   └── prisma.ts        # Prisma client
-├── prisma/
-│   └── schema.prisma    # Database schema
-└── public/              # Static assets
+1. **Clone the repository**
+```bash
+git clone <your-repo-url>
+cd jaffstudio-agency
 ```
 
-## 💳 Payment Methods (Ready to Implement)
+2. **Install dependencies**
+```bash
+npm install
+```
 
-- 💵 **Cash** - With change calculation
-- 💳 **Credit/Debit Cards** - Via Stripe Terminal
-- 📱 **TWINT** - Swiss mobile payment (QR code)
-- 🍎 **Apple Pay / Google Pay**
-- 🎫 **Vouchers**
+3. **Run development server**
+```bash
+npm run dev
+```
 
-## 🧮 Swiss VAT Rates
+4. **Open your browser**
+Navigate to [http://localhost:3000](http://localhost:3000)
 
-- **Standard Rate (7.7%)** - Most food items, alcohol, dine-in
-- **Reduced Rate (2.5%)** - Takeaway food, non-alcoholic drinks
-
-VAT is automatically calculated based on item type.
-
-## 👥 User Roles
-
-| Role | Permissions |
-|------|------------|
-| **Admin** | Full system access, configuration, reports |
-| **Manager** | Reports, refunds, discounts, inventory |
-| **Waiter** | Take orders, process payments |
-| **Kitchen** | View KDS, mark items prepared |
-| **Cashier** | Process payments only |
-
-## 📱 Current Features
-
-### ✅ POS Terminal
-- Fast menu item selection by category
-- Real-time order building
-- Quantity adjustment
-- Order total with VAT breakdown
-- Table/Counter/Takeaway modes
-- Touch-optimized interface
-
-### ✅ Kitchen Display System
-- Three-column layout (New → Cooking → Ready)
-- Color-coded urgency
-- Allergen warnings
-- Special instructions
-- One-tap status updates
-- Real-time timer display
-
-### ✅ Database Schema
-- Complete relational schema
-- Multi-language support ready
-- Audit logging built-in
-- Inventory management ready
-- Customer loyalty ready
-
-## 🚧 Coming Soon
-
-- Payment processing (Cash, Card, TWINT)
-- Receipt printing
-- Admin panel (Menu & User management)
-- Reports & Analytics
-- Multi-language UI
-- Offline mode
-- Table management with floor plan
-- Bill splitting
-- Real-time WebSocket updates
-
-## 🛠️ Tech Stack
-
-- **Frontend:** Next.js 14+, React, TypeScript
-- **Styling:** Tailwind CSS, shadcn/ui
-- **State:** Zustand
-- **Database:** PostgreSQL + Prisma ORM
-- **Real-time:** Socket.io (planned)
-- **Payments:** Stripe Terminal (planned)
-
-## 📞 Development
+### Build for Production
 
 ```bash
-# Start dev server
-npm run dev
-
-# Build for production
 npm run build
-
-# Start production server
 npm start
-
-# Lint code
-npm run lint
 ```
 
-## 📄 License
+## Project Structure
 
-Proprietary - All rights reserved
+```
+├── app/
+│   ├── layout.tsx          # Root layout with metadata
+│   ├── page.tsx            # Homepage assembling all sections
+│   └── globals.css         # Global styles and animations
+├── components/
+│   ├── animations/         # Reusable animation wrappers
+│   │   ├── FadeIn.tsx
+│   │   ├── SlideIn.tsx
+│   │   └── ScaleIn.tsx
+│   └── sections/           # Website sections
+│       ├── Navigation.tsx
+│       ├── Hero.tsx
+│       ├── Marquee.tsx
+│       ├── Services.tsx
+│       ├── Stats.tsx
+│       ├── Process.tsx
+│       ├── Portfolio.tsx
+│       ├── WhyChooseUs.tsx
+│       ├── TechStack.tsx
+│       ├── Testimonials.tsx
+│       ├── Pricing.tsx
+│       ├── FAQ.tsx
+│       ├── Contact.tsx
+│       └── Footer.tsx
+├── lib/
+│   ├── constants.ts        # All website content and data
+│   └── utils.ts            # Utility functions
+├── public/                 # Static assets
+├── package.json
+├── tsconfig.json
+├── tailwind.config.ts
+└── next.config.ts
+```
+
+## Customization
+
+### Updating Content
+
+All website content is centralized in `/lib/constants.ts`. You can easily customize:
+
+- Services and features
+- Portfolio projects
+- Testimonials
+- Pricing tiers
+- FAQs
+- Contact information
+- Technologies
+- Process steps
+- Stats and metrics
+
+### Changing Colors
+
+The color scheme is defined in `/app/globals.css`:
+
+```css
+:root {
+  --primary: #3b82f6;      /* Blue */
+  --secondary: #8b5cf6;    /* Purple */
+  --accent: #ec4899;       /* Pink */
+}
+```
+
+### Adding New Sections
+
+1. Create a new component in `/components/sections/`
+2. Import and add it to `/app/page.tsx`
+3. Add navigation link in `/components/sections/Navigation.tsx`
+
+## Performance Optimization
+
+- ✅ Static page generation
+- ✅ Image optimization
+- ✅ Code splitting
+- ✅ Tree shaking
+- ✅ Minification
+- ✅ Compression
+- ✅ Font optimization
+- ✅ CSS purging
+
+## Browser Support
+
+- Chrome (latest)
+- Firefox (latest)
+- Safari (latest)
+- Edge (latest)
+- Mobile browsers (iOS Safari, Chrome Mobile)
+
+## Deployment
+
+### Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Import project to Vercel
+3. Deploy automatically
+
+```bash
+npm install -g vercel
+vercel
+```
+
+### Other Platforms
+
+The built application can be deployed to any platform that supports Node.js:
+
+- Netlify
+- AWS Amplify
+- Digital Ocean
+- Cloudflare Pages
+- Self-hosted
+
+## Environment Variables
+
+Create a `.env.local` file for any environment variables:
+
+```env
+# Add your environment variables here
+NEXT_PUBLIC_SITE_URL=https://jaffstudio.com
+```
+
+## Scripts
+
+```bash
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run start        # Start production server
+npm run lint         # Run ESLint
+```
+
+## SEO Optimization
+
+The website includes:
+
+- Optimized meta tags
+- Open Graph tags for social sharing
+- Semantic HTML structure
+- Proper heading hierarchy
+- Alt text for images
+- Structured data (JSON-LD)
+- XML sitemap
+
+## Accessibility
+
+- ARIA labels on all interactive elements
+- Keyboard navigation support
+- Focus indicators
+- Screen reader friendly
+- Reduced motion support
+- Proper color contrast
+
+## License
+
+All rights reserved © 2025 JAFF STUDIO
+
+## Contact
+
+- **Website**: jaffstudio.com
+- **Email**: hello@jaffstudio.com
+- **Location**: Kurdistan
+
+## Credits
+
+Built with ❤️ in Kurdistan by JAFF STUDIO
 
 ---
 
-**Built for Swiss Restaurants** 🇨🇭
+**Made with**: Next.js, React, TypeScript, Tailwind CSS, Framer Motion

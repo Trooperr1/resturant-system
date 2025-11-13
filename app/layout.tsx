@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Restaurant POS System",
-  description: "Complete Restaurant Point of Sale System for Swiss Markets",
+  title: "JAFF STUDIO - Premium Digital Agency | AI, Web Development, Social Media & POS",
+  description: "Award-winning digital agency specializing in AI Automation, Web Development, Social Media Marketing, and POS Systems. Transform your business with cutting-edge solutions.",
+  keywords: ["digital agency", "AI automation", "web development", "social media marketing", "POS systems", "Kurdistan", "premium agency"],
+  authors: [{ name: "JAFF STUDIO" }],
+  openGraph: {
+    title: "JAFF STUDIO - Premium Digital Agency",
+    description: "Transform your business with cutting-edge digital solutions",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -24,9 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className="antialiased">
         {children}
       </body>
     </html>
