@@ -1,0 +1,514 @@
+// Restaurant POS System Database Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// USER MANAGEMENT & AUTHENTICATION
+// ============================================
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  WAITER
+  KITCHEN
+  CASHIER
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String
+  pin           String    // 4-6 digit PIN (hashed)
+  role          UserRole  @default(WAITER)
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  orders        Order[]
+  shifts        Shift[]
+  auditLogs     AuditLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Shift {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  clockIn     DateTime  @default(now())
+  clockOut    DateTime?
+  totalSales  Float     @default(0)
+  totalOrders Int       @default(0)
+  tips        Float     @default(0)
+
+  @@index([userId])
+  @@index([clockIn])
+}
+
+// ============================================
+// TABLE MANAGEMENT
+// ============================================
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  NEEDS_SERVICE
+  CHECK_REQUESTED
+  RESERVED
+}
+
+enum TableSection {
+  INDOOR
+  OUTDOOR
+  BAR
+  VIP
+}
+
+model RestaurantTable {
+  id          String        @id @default(uuid())
+  tableNumber String        @unique
+  capacity    Int
+  section     TableSection  @default(INDOOR)
+  status      TableStatus   @default(AVAILABLE)
+  positionX   Float?        // For floor plan
+  positionY   Float?        // For floor plan
+  orders      Order[]
+
+  @@index([status])
+  @@index([section])
+}
+
+// ============================================
+// MENU MANAGEMENT
+// ============================================
+
+enum VatRate {
+  STANDARD    // 7.7%
+  REDUCED     // 2.5%
+}
+
+model MenuCategory {
+  id        String     @id @default(uuid())
+  name      String     // Stored as key for translations
+  icon      String?    // Emoji or icon name
+  sortOrder Int        @default(0)
+  active    Boolean    @default(true)
+  items     MenuItem[]
+
+  @@index([sortOrder])
+}
+
+model MenuItem {
+  id              String        @id @default(uuid())
+  categoryId      String
+  category        MenuCategory  @relation(fields: [categoryId], references: [id])
+
+  // Multi-language names (stored as translation keys)
+  name            String
+  description     String?
+
+  // Pricing
+  price           Float
+  vatRate         VatRate       @default(STANDARD)
+  cost            Float?        // For profit calculation
+
+  // Inventory
+  trackInventory  Boolean       @default(false)
+  inStock         Boolean       @default(true)
+
+  // Details
+  prepTime        Int?          // Minutes
+  allergens       String[]      // Array: GLUTEN, DAIRY, NUTS, etc.
+  image           String?       // URL or path
+
+  // Metadata
+  active          Boolean       @default(true)
+  sortOrder       Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+  modifiers       MenuModifier[]
+  orderItems      OrderItem[]
+  inventoryItems  InventoryItem[]
+  specialOffers   SpecialOffer[]
+
+  @@index([categoryId])
+  @@index([active])
+}
+
+model MenuModifier {
+  id          String   @id @default(uuid())
+  menuItemId  String
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  name        String   // e.g., "Extra Cheese", "No Onions"
+  priceChange Float    @default(0) // Can be negative
+  active      Boolean  @default(true)
+
+  @@index([menuItemId])
+}
+
+model SpecialOffer {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  menuItemId  String?
+  menuItem    MenuItem? @relation(fields: [menuItemId], references: [id])
+
+  discountPercent Float?
+  discountAmount  Float?
+
+  validFrom   DateTime
+  validUntil  DateTime
+  active      Boolean   @default(true)
+
+  @@index([validFrom, validUntil])
+}
+
+// ============================================
+// ORDER MANAGEMENT
+// ============================================
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  SERVED
+  PAID
+  CANCELLED
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  COUNTER
+  DELIVERY
+}
+
+model Order {
+  id              String       @id @default(uuid())
+  orderNumber     String       @unique // Sequential: #0001, #0002, etc.
+
+  // Order Type
+  type            OrderType    @default(DINE_IN)
+  status          OrderStatus  @default(NEW)
+
+  // Relationships
+  tableId         String?
+  table           RestaurantTable? @relation(fields: [tableId], references: [id])
+  userId          String       // Waiter/Cashier who created
+  user            User         @relation(fields: [userId], references: [id])
+
+  // Customer (for takeaway/counter)
+  customerName    String?
+  customerPhone   String?
+  customerId      String?
+  customer        Customer?    @relation(fields: [customerId], references: [id])
+
+  // Timestamps
+  createdAt       DateTime     @default(now())
+  kitchenSentAt   DateTime?
+  readyAt         DateTime?
+  servedAt        DateTime?
+  paidAt          DateTime?
+
+  // Items & Pricing
+  orderItems      OrderItem[]
+  subtotal        Float        @default(0)
+  vatAmount       Float        @default(0)
+  discountAmount  Float        @default(0)
+  total           Float        @default(0)
+
+  // Payment
+  payments        Payment[]
+  tips            Float        @default(0)
+
+  // Notes
+  notes           String?
+  kitchenNotes    String?
+
+  @@index([orderNumber])
+  @@index([status])
+  @@index([type])
+  @@index([tableId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  menuItemId  String
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id])
+
+  quantity    Int      @default(1)
+  unitPrice   Float
+  vatRate     VatRate
+
+  // Modifiers selected (stored as JSON)
+  modifiers   Json?    // [{name: "Extra Cheese", price: 2.00}, ...]
+  notes       String?  // "No onions", "Well done", etc.
+
+  // Pricing
+  subtotal    Float
+  vatAmount   Float
+  total       Float
+
+  // Kitchen status
+  status      OrderStatus @default(NEW)
+  preparedAt  DateTime?
+
+  @@index([orderId])
+  @@index([menuItemId])
+  @@index([status])
+}
+
+// ============================================
+// PAYMENT PROCESSING
+// ============================================
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TWINT
+  APPLE_PAY
+  GOOGLE_PAY
+  VOUCHER
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  orderId         String
+  order           Order         @relation(fields: [orderId], references: [id])
+
+  amount          Float
+  method          PaymentMethod
+  status          PaymentStatus @default(PENDING)
+
+  // Card/Digital payments
+  transactionId   String?       // Stripe/TWINT reference
+  cardLast4       String?
+
+  // TWINT QR code
+  twintQrCode     String?
+
+  // Cash
+  cashReceived    Float?
+  cashChange      Float?
+
+  createdAt       DateTime      @default(now())
+  completedAt     DateTime?
+
+  @@index([orderId])
+  @@index([method])
+  @@index([status])
+}
+
+// ============================================
+// INVENTORY MANAGEMENT
+// ============================================
+
+enum InventoryUnit {
+  PIECE
+  KG
+  LITER
+  GRAM
+  ML
+}
+
+model InventoryItem {
+  id              String        @id @default(uuid())
+  name            String
+  sku             String?       @unique
+
+  // Stock
+  quantity        Float         @default(0)
+  unit            InventoryUnit @default(PIECE)
+  minQuantity     Float         @default(0) // Alert threshold
+
+  // Pricing
+  costPerUnit     Float
+  supplierId      String?
+  supplier        Supplier?     @relation(fields: [supplierId], references: [id])
+
+  // Links to menu items
+  menuItemId      String?
+  menuItem        MenuItem?     @relation(fields: [menuItemId], references: [id])
+
+  // Metadata
+  active          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+  adjustments     InventoryAdjustment[]
+
+  @@index([sku])
+  @@index([menuItemId])
+}
+
+model Supplier {
+  id            String          @id @default(uuid())
+  name          String
+  contactName   String?
+  email         String?
+  phone         String?
+  address       String?
+  active        Boolean         @default(true)
+
+  inventoryItems InventoryItem[]
+
+  @@index([name])
+}
+
+enum AdjustmentType {
+  PURCHASE
+  SALE
+  WASTE
+  THEFT
+  CORRECTION
+}
+
+model InventoryAdjustment {
+  id              String        @id @default(uuid())
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  type            AdjustmentType
+  quantity        Float
+  previousQty     Float
+  newQty          Float
+
+  reason          String?
+  userId          String?       // Who made the adjustment
+
+  createdAt       DateTime      @default(now())
+
+  @@index([inventoryItemId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ============================================
+// CUSTOMER MANAGEMENT
+// ============================================
+
+model Customer {
+  id            String   @id @default(uuid())
+  name          String
+  email         String?  @unique
+  phone         String?  @unique
+
+  // Loyalty
+  loyaltyPoints Int      @default(0)
+  totalSpent    Float    @default(0)
+  visitCount    Int      @default(0)
+
+  // GDPR
+  acceptedMarketing Boolean @default(false)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders        Order[]
+
+  @@index([email])
+  @@index([phone])
+}
+
+// ============================================
+// REPORTING & ANALYTICS
+// ============================================
+
+model DailySummary {
+  id              String   @id @default(uuid())
+  date            DateTime @unique @db.Date
+
+  totalRevenue    Float    @default(0)
+  totalOrders     Int      @default(0)
+  dineInOrders    Int      @default(0)
+  takeawayOrders  Int      @default(0)
+
+  cashPayments    Float    @default(0)
+  cardPayments    Float    @default(0)
+  twintPayments   Float    @default(0)
+
+  totalVat        Float    @default(0)
+  totalTips       Float    @default(0)
+
+  averageOrderValue Float  @default(0)
+
+  createdAt       DateTime @default(now())
+
+  @@index([date])
+}
+
+// ============================================
+// AUDIT LOG (Security & Compliance)
+// ============================================
+
+enum AuditAction {
+  USER_LOGIN
+  USER_LOGOUT
+  ORDER_CREATE
+  ORDER_MODIFY
+  ORDER_CANCEL
+  PAYMENT_PROCESS
+  REFUND_ISSUE
+  DISCOUNT_APPLY
+  MENU_CHANGE
+  PRICE_CHANGE
+  INVENTORY_ADJUST
+  REPORT_ACCESS
+}
+
+model AuditLog {
+  id          String      @id @default(uuid())
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id])
+
+  action      AuditAction
+  entity      String      // "Order", "Payment", etc.
+  entityId    String?
+
+  details     Json?       // Additional context
+  ipAddress   String?
+
+  createdAt   DateTime    @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+// ============================================
+// SYSTEM SETTINGS
+// ============================================
+
+model Setting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+}
